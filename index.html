@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bloktopia — AI Agent Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #08080f;
+      --bg2: #0d0d1a;
+      --purple: #7b5cf0;
+      --violet: #a855f7;
+      --pink: #e040fb;
+      --blue: #6ab0ff;
+      --glow: rgba(123,92,240,0.35);
+      --glow2: rgba(228,64,251,0.22);
+      --text: #e8e2ff;
+      --muted: #8880aa;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.07);
+      --sol: #9945FF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    h1,h2,h3,h4 { font-family: 'Syne', sans-serif; font-weight: 800; }
+
+    /* ── GRID CANVAS ─────────────────────────────────── */
+    #grid-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; opacity: 0.35;
+    }
+
+    /* ── NAV ─────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6vw;
+      height: 70px;
+      backdrop-filter: blur(18px);
+      background: rgba(8,8,15,0.7);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.25rem; letter-spacing: -0.01em;
+    }
+
+    .nav-logo .dot { color: var(--pink); }
+
+    .nav-cube {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--blue), var(--purple), var(--pink));
+      border-radius: 6px;
+      box-shadow: 0 0 14px var(--glow);
+      animation: pulse-cube 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-cube {
+      0%,100% { box-shadow: 0 0 14px var(--glow); transform: rotate(0deg); }
+      50% { box-shadow: 0 0 28px var(--glow), 0 0 48px var(--glow2); transform: rotate(6deg); }
+    }
+
+    .nav-links {
+      display: flex; gap: 2.2rem; list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.88rem; font-weight: 500; letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff; border: none; border-radius: 30px;
+      padding: 10px 24px; font-family: 'Syne', sans-serif;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 4px 20px var(--glow);
+    }
+
+    .nav-cta:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* ── HERO ─────────────────────────────────────────── */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 100px 6vw 80px;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 30px; padding: 6px 16px;
+      font-size: 0.78rem; font-weight: 500; color: var(--muted);
+      margin-bottom: 2rem; letter-spacing: 0.05em; text-transform: uppercase;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-badge .badge-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 8px var(--pink);
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      line-height: 1.0; letter-spacing: -0.03em;
+      animation: fadeUp 0.8s 0.1s ease both;
+    }
+
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 40%, var(--pink) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      max-width: 580px; margin: 1.5rem auto 2.5rem;
+      font-size: 1.1rem; color: var(--muted); line-height: 1.7;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.8s 0.3s ease both;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff; border: none; border-radius: 50px;
+      padding: 14px 34px; font-family: 'Syne', sans-serif;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 30px var(--glow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 40px var(--glow); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text); border: 1px solid var(--border);
+      border-radius: 50px; padding: 14px 34px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-outline:hover { border-color: var(--purple); background: rgba(123,92,240,0.1); }
+
+    /* ── HERO CUBE ────────────────────────────────────── */
+    .hero-cube-wrap {
+      margin: 4rem 0 2rem;
+      animation: fadeUp 0.8s 0.4s ease both;
+    }
+
+    .cube-3d {
+      width: 220px; height: 220px;
+      position: relative; margin: auto;
+      transform-style: preserve-3d;
+      animation: float 5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100%{transform:translateY(0) rotateX(20deg) rotateY(-20deg)}
+      50%{transform:translateY(-20px) rotateX(20deg) rotateY(-20deg)}
+    }
+
+    .cube-3d svg {
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 0 40px rgba(123,92,240,0.6)) drop-shadow(0 0 80px rgba(228,64,251,0.3));
+    }
+
+    /* ── STATS ────────────────────────────────────────── */
+    .stats {
+      position: relative; z-index: 1;
+      display: flex; justify-content: center; gap: 3rem;
+      flex-wrap: wrap; padding: 0 6vw 6rem;
+    }
+
+    .stat {
+      text-align: center;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .stat-val {
+      font-family: 'Syne', sans-serif; font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; margin-top: 4px; }
+
+    /* ── SECTION SHARED ───────────────────────────────── */
+    section { position: relative; z-index: 1; }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--pink); margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.1; letter-spacing: -0.02em;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-sub {
+      color: var(--muted); max-width: 540px;
+      font-size: 1rem; line-height: 1.7;
+    }
+
+    .section-head { margin-bottom: 4rem; }
+
+    /* ── FEATURES ─────────────────────────────────────── */
+    .features {
+      padding: 6rem 6vw;
+      background: linear-gradient(180deg, transparent 0%, rgba(123,92,240,0.05) 50%, transparent 100%);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      position: relative; overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(123,92,240,0.08), transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+
+    .feature-card:hover { border-color: rgba(123,92,240,0.4); transform: translateY(-4px); box-shadow: 0 20px 50px rgba(123,92,240,0.1); }
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 1.2rem;
+      background: linear-gradient(135deg, rgba(123,92,240,0.2), rgba(228,64,251,0.2));
+      border: 1px solid rgba(123,92,240,0.3);
+    }
+
+    .feature-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.6rem; font-family: 'Syne', sans-serif; }
+    .feature-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+
+    /* ── HOW IT WORKS ─────────────────────────────────── */
+    .how {
+      padding: 6rem 6vw;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem; margin-top: 3rem;
+    }
+
+    .step {
+      position: relative; padding: 2rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px;
+    }
+
+    .step-num {
+      font-family: 'Syne', sans-serif; font-size: 3rem;
+      font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
+
+    .step h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .step p { color: var(--muted); font-size: 0.9rem; }
+
+    /* ── TOKEN ────────────────────────────────────────── */
+    .token {
+      padding: 6rem 6vw;
+      background: linear-gradient(180deg, transparent, rgba(153,69,255,0.06), transparent);
+    }
+
+    .token-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+
+    @media(max-width:760px){ .token-inner{ grid-template-columns:1fr; } }
+
+    .token-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: rgba(153,69,255,0.12);
+      border: 1px solid rgba(153,69,255,0.3);
+      border-radius: 30px; padding: 8px 18px;
+      font-size: 0.85rem; font-weight: 600; color: #c084fc;
+      margin-bottom: 1.5rem;
+    }
+
+    .sol-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--sol); box-shadow: 0 0 10px var(--sol);
+    }
+
+    .token-info {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem; margin-top: 2rem;
+    }
+
+    .token-info-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.2rem;
+    }
+
+    .token-info-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .token-info-val { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; }
+
+    .token-chart {
+      position: relative;
+    }
+
+    .donut-wrap {
+      position: relative; width: 300px; height: 300px; margin: auto;
+    }
+
+    .donut-wrap svg { width: 100%; height: 100%; }
+
+    .donut-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+    }
+
+    .donut-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.05em; }
+    .donut-val { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; }
+
+    .chart-legend { margin-top: 1.5rem; }
+
+    .legend-item {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 0.6rem; font-size: 0.88rem; color: var(--muted);
+    }
+
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── ROADMAP ──────────────────────────────────────── */
+    .roadmap {
+      padding: 6rem 6vw;
+    }
+
+    .roadmap-track {
+      position: relative; margin-top: 3rem;
+    }
+
+    .roadmap-track::before {
+      content: '';
+      position: absolute; left: 50%; transform: translateX(-50%);
+      top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(180deg, var(--purple), var(--pink), var(--purple));
+      opacity: 0.3;
+    }
+
+    @media(max-width:700px){
+      .roadmap-track::before { left: 20px; }
+    }
+
+    .rm-item {
+      display: flex; align-items: flex-start; gap: 2rem;
+      margin-bottom: 3rem;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .rm-item:nth-child(even) { flex-direction: row-reverse; }
+
+    @media(max-width:700px){
+      .rm-item, .rm-item:nth-child(even) {
+        flex-direction: row; padding-left: 48px;
+      }
+    }
+
+    .rm-card {
+      flex: 1; background: var(--card);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 1.5rem 2rem;
+      transition: border-color 0.3s;
+    }
+
+    .rm-card:hover { border-color: rgba(123,92,240,0.5); }
+
+    .rm-spacer { flex: 1; }
+
+    .rm-dot-col {
+      display: flex; align-items: flex-start;
+      padding-top: 1.5rem; flex-shrink: 0;
+    }
+
+    .rm-dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      box-shadow: 0 0 16px var(--glow);
+      border: 3px solid var(--bg);
+      flex-shrink: 0;
+    }
+
+    .rm-dot.done { background: #22c55e; box-shadow: 0 0 16px rgba(34,197,94,0.5); }
+    .rm-dot.active { background: linear-gradient(135deg,var(--blue),var(--purple)); animation: pulse-dot 1.5s ease-in-out infinite; }
+
+    @keyframes pulse-dot {
+      0%,100%{ box-shadow:0 0 16px var(--glow); }
+      50%{ box-shadow:0 0 28px var(--glow),0 0 48px rgba(106,176,255,0.3); }
+    }
+
+    .rm-quarter {
+      font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--pink); font-weight: 600; margin-bottom: 0.4rem;
+    }
+
+    .rm-card h3 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+    .rm-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+
+    .rm-status {
+      display: inline-block; font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 20px; margin-top: 0.8rem;
+    }
+
+    .rm-status.done { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+    .rm-status.active { background: rgba(106,176,255,0.12); color: var(--blue); border: 1px solid rgba(106,176,255,0.3); }
+    .rm-status.upcoming { background: rgba(123,92,240,0.12); color: var(--violet); border: 1px solid rgba(123,92,240,0.3); }
+
+    /* ── CTA BAND ─────────────────────────────────────── */
+    .cta-band {
+      margin: 0 6vw 4rem;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(123,92,240,0.15), rgba(228,64,251,0.1));
+      border: 1px solid rgba(123,92,240,0.25);
+      padding: 4rem 3rem; text-align: center;
+      position: relative; overflow: hidden;
+    }
+
+    .cta-band::before {
+      content: '';
+      position: absolute; top: -50%; left: 50%; transform: translateX(-50%);
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(123,92,240,0.2), transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-band h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin-bottom: 1rem; }
+    .cta-band p { color: var(--muted); max-width: 480px; margin: 0 auto 2rem; }
+
+    /* ── FOOTER ───────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 6vw 2rem;
+      position: relative; z-index: 1;
+    }
+
+    .footer-top {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; flex-wrap: wrap; gap: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .footer-brand p { color: var(--muted); font-size: 0.88rem; max-width: 260px; margin-top: 0.8rem; }
+
+    .footer-links h4 {
+      font-family: 'Syne', sans-serif; font-size: 0.85rem;
+      font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 1rem;
+    }
+
+    .footer-links ul { list-style: none; }
+
+    .footer-links li { margin-bottom: 0.5rem; }
+
+    .footer-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.9rem; transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    .socials {
+      display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem;
+    }
+
+    .social-btn {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s;
+      text-decoration: none; color: var(--muted); font-size: 1.1rem;
+    }
+
+    .social-btn:hover { border-color: var(--purple); background: rgba(123,92,240,0.12); color: var(--text); transform: translateY(-2px); }
+
+    .footer-bottom {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+      border-top: 1px solid var(--border); padding-top: 1.5rem;
+      font-size: 0.82rem; color: var(--muted);
+    }
+
+    /* ── ANIMATIONS ───────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ───────────────────────────────────── */
+    @media(max-width:640px){
+      .nav-links { display: none; }
+      .token-info { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- GRID BACKGROUND -->
+<canvas id="grid-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-cube"></div>
+    Bloktopia<span class="dot">.</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#token">Token</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+  <button class="nav-cta">Launch App</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    Now Live on Solana Devnet
+  </div>
+  <h1>
+    The Future of<br/>
+    <span class="gradient-text">AI Agents</span><br/>
+    on Blockchain
+  </h1>
+  <p class="hero-sub">
+    Bloktopia is a decentralized AI agent platform built on Solana — deploy, orchestrate, and monetize intelligent agents at scale, fully on-chain.
+  </p>
+  <div class="hero-btns">
+    <button class="btn-primary">Get Early Access</button>
+    <button class="btn-outline">Read Whitepaper</button>
+  </div>
+
+  <!-- CUBE SVG -->
+  <div class="hero-cube-wrap">
+    <div class="cube-3d">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="topFace" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#c0aaff"/>
+            <stop offset="50%" stop-color="#9b79f5"/>
+            <stop offset="100%" stop-color="#e040fb"/>
+          </linearGradient>
+          <linearGradient id="leftFace" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6b50c8"/>
+            <stop offset="100%" stop-color="#3d2a8a"/>
+          </linearGradient>
+          <linearGradient id="rightFace" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#9b79f5"/>
+            <stop offset="100%" stop-color="#5a3dc0"/>
+          </linearGradient>
+          <linearGradient id="glow-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#9b79f5" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="#e040fb" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="blur-glow">
+            <feGaussianBlur stdDeviation="8" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- glow under cube -->
+        <ellipse cx="100" cy="175" rx="55" ry="14" fill="url(#glow-grad)" opacity="0.8"/>
+        <!-- top face -->
+        <polygon points="100,30 160,65 100,100 40,65" fill="url(#topFace)" filter="url(#blur-glow)"/>
+        <!-- left face -->
+        <polygon points="40,65 100,100 100,160 40,125" fill="url(#leftFace)"/>
+        <!-- right face -->
+        <polygon points="100,100 160,65 160,125 100,160" fill="url(#rightFace)"/>
+        <!-- edge highlight -->
+        <line x1="100" y1="30" x2="100" y2="100" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+        <line x1="100" y1="100" x2="100" y2="160" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat reveal"><div class="stat-val">10K+</div><div class="stat-label">AI Agents Deployed</div></div>
+  <div class="stat reveal"><div class="stat-val">$2.4M</div><div class="stat-label">Agent Transactions</div></div>
+  <div class="stat reveal"><div class="stat-val">400ms</div><div class="stat-label">Avg. Response Time</div></div>
+  <div class="stat reveal"><div class="stat-val">99.9%</div><div class="stat-label">Network Uptime</div></div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div style="max-width:1100px; margin:auto;">
+    <div class="section-head reveal">
+      <span class="section-label">Core Capabilities</span>
+      <h2 class="section-title">Everything Your AI Agent Needs</h2>
+      <p class="section-sub">A full-stack infrastructure for autonomous AI agents — from deployment to monetization, all secured by Solana.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">Autonomous AI Agents</div>
+        <div class="feature-desc">Deploy LLM-powered agents that execute tasks, interact with smart contracts, and make decisions autonomously — no human in the loop required.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">⛓️</div>
+        <div class="feature-title">On-Chain Execution</div>
+        <div class="feature-desc">All agent actions are recorded and verifiable on Solana. Immutable logs, transparent logic, and trustless operation by design.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🔗</div>
+        <div class="feature-title">Agent Marketplace</div>
+        <div class="feature-desc">Discover, hire, or monetize AI agents via our open marketplace. Agents earn $BLOK tokens for completing tasks assigned by the network.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-title">Secure Sandboxing</div>
+        <div class="feature-desc">Every agent runs in an isolated execution environment. Zero cross-contamination, battle-tested security, and permissioned data access.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Solana Speed</div>
+        <div class="feature-desc">Leverages Solana's 50,000+ TPS and sub-second finality to power real-time agent decisions at a fraction of traditional costs.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🔌</div>
+        <div class="feature-title">Plug-and-Play APIs</div>
+        <div class="feature-desc">Rich SDK and REST APIs let developers integrate Bloktopia agents into any product in minutes. Python, JavaScript, and Rust libraries available.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div style="max-width:1100px; margin:auto;">
+    <div class="section-head reveal" style="text-align:center;">
+      <span class="section-label">How It Works</span>
+      <h2 class="section-title">From Prompt to On-Chain Agent</h2>
+      <p class="section-sub" style="margin:0 auto;">Four simple steps to deploy your first autonomous AI agent on Bloktopia.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <h3>Define Your Agent</h3>
+        <p>Describe your agent's goal, capabilities, and access scope. Use our visual builder or write a JSON config directly.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">02</div>
+        <h3>Stake & Deploy</h3>
+        <p>Stake $BLOK tokens to activate your agent and mint it on-chain. Staking aligns incentives and secures the network.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">03</div>
+        <h3>Agent Executes</h3>
+        <p>Your agent listens to triggers — wallet events, APIs, time schedules — and acts autonomously, logging every action on Solana.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">04</div>
+        <h3>Earn Rewards</h3>
+        <p>Agents earn $BLOK for completed tasks. Operators earn protocol fees. Everyone participates in the value they create.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOKEN -->
+<section class="token" id="token">
+  <div style="max-width:1100px; margin:auto;">
+    <div class="token-inner">
+      <div class="reveal">
+        <span class="section-label">Tokenomics</span>
+        <div class="token-badge">
+          <div class="sol-dot"></div>
+          Launching on Solana
+        </div>
+        <h2 class="section-title">$BLOK Token</h2>
+        <p class="section-sub">The native utility token powering every interaction in the Bloktopia ecosystem — from agent staking to governance votes.</p>
+        <div class="token-info">
+          <div class="token-info-item">
+            <div class="token-info-label">Total Supply</div>
+            <div class="token-info-val">1,000,000,000</div>
+          </div>
+          <div class="token-info-item">
+            <div class="token-info-label">Network</div>
+            <div class="token-info-val" style="color:#c084fc;">Solana</div>
+          </div>
+          <div class="token-info-item">
+            <div class="token-info-label">TGE Date</div>
+            <div class="token-info-val">Q3 2025</div>
+          </div>
+          <div class="token-info-item">
+            <div class="token-info-label">Initial Circ.</div>
+            <div class="token-info-val">15%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="token-chart reveal">
+        <div class="donut-wrap">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="30"/>
+            <!-- 35% Community -->
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#7b5cf0" stroke-width="30"
+              stroke-dasharray="175.9 326.7" stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
+            <!-- 20% Team -->
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#a855f7" stroke-width="30"
+              stroke-dasharray="100.5 402.1" stroke-dashoffset="-175.9" transform="rotate(-90 100 100)"/>
+            <!-- 20% Ecosystem -->
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#e040fb" stroke-width="30"
+              stroke-dasharray="100.5 402.1" stroke-dashoffset="-276.4" transform="rotate(-90 100 100)"/>
+            <!-- 15% Presale -->
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#6ab0ff" stroke-width="30"
+              stroke-dasharray="75.4 427.2" stroke-dashoffset="-376.9" transform="rotate(-90 100 100)"/>
+            <!-- 10% Reserve -->
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#22c55e" stroke-width="30"
+              stroke-dasharray="50.3 452.3" stroke-dashoffset="-452.3" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="65" fill="#08080f"/>
+          </svg>
+          <div class="donut-center">
+            <div class="donut-label">Total Supply</div>
+            <div class="donut-val">1B</div>
+            <div class="donut-label" style="margin-top:2px; color:#e040fb;">$BLOK</div>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#7b5cf0;"></div> Community & Staking — 35%</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#a855f7;"></div> Team & Advisors — 20%</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#e040fb;"></div> Ecosystem Fund — 20%</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#6ab0ff;"></div> Public Presale — 15%</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#22c55e;"></div> Treasury Reserve — 10%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="roadmap" id="roadmap">
+  <div style="max-width:900px; margin:auto;">
+    <div class="section-head reveal" style="text-align:center;">
+      <span class="section-label">Roadmap</span>
+      <h2 class="section-title">The Path Ahead</h2>
+      <p class="section-sub" style="margin:0 auto;">Our phased plan to build the most powerful AI agent network on Solana.</p>
+    </div>
+
+    <div class="roadmap-track">
+
+      <div class="rm-item reveal">
+        <div class="rm-card">
+          <div class="rm-quarter">Q1 2025</div>
+          <h3>Foundation & Research</h3>
+          <p>Core protocol architecture, AI agent runtime design, Solana program audit, whitepaper publication, and founding team assembled.</p>
+          <span class="rm-status done">✓ Complete</span>
+        </div>
+        <div class="rm-dot-col"><div class="rm-dot done"></div></div>
+        <div class="rm-spacer"></div>
+      </div>
+
+      <div class="rm-item reveal">
+        <div class="rm-spacer"></div>
+        <div class="rm-dot-col"><div class="rm-dot done"></div></div>
+        <div class="rm-card">
+          <div class="rm-quarter">Q2 2025</div>
+          <h3>Devnet Launch & SDK</h3>
+          <p>Developer SDK release (JS, Python), agent playground on Solana Devnet, closed beta with 200 early partners, initial agent templates live.</p>
+          <span class="rm-status done">✓ Complete</span>
+        </div>
+      </div>
+
+      <div class="rm-item reveal">
+        <div class="rm-card">
+          <div class="rm-quarter">Q3 2025</div>
+          <h3>$BLOK Token Launch</h3>
+          <p>Public presale on Solana, TGE event, DEX listings (Raydium, Jupiter), staking portal launch, and first agent marketplace beta opens.</p>
+          <span class="rm-status active">⚡ In Progress</span>
+        </div>
+        <div class="rm-dot-col"><div class="rm-dot active"></div></div>
+        <div class="rm-spacer"></div>
+      </div>
+
+      <div class="rm-item reveal">
+        <div class="rm-spacer"></div>
+        <div class="rm-dot-col"><div class="rm-dot"></div></div>
+        <div class="rm-card">
+          <div class="rm-quarter">Q4 2025</div>
+          <h3>Mainnet & Marketplace</h3>
+          <p>Full mainnet deployment, open agent marketplace, cross-chain bridge (ETH ↔ SOL), on-chain governance module, and enterprise partnerships announced.</p>
+          <span class="rm-status upcoming">Upcoming</span>
+        </div>
+      </div>
+
+      <div class="rm-item reveal">
+        <div class="rm-card">
+          <div class="rm-quarter">Q1 2026</div>
+          <h3>Agent-to-Agent Economy</h3>
+          <p>Multi-agent orchestration, agent hiring agents, reputation scoring system, DeFi integrations (lending, yield), and Bloktopia DAO fully operational.</p>
+          <span class="rm-status upcoming">Upcoming</span>
+        </div>
+        <div class="rm-dot-col"><div class="rm-dot"></div></div>
+        <div class="rm-spacer"></div>
+      </div>
+
+      <div class="rm-item reveal">
+        <div class="rm-spacer"></div>
+        <div class="rm-dot-col"><div class="rm-dot"></div></div>
+        <div class="rm-card">
+          <div class="rm-quarter">Q2–Q4 2026</div>
+          <h3>Ecosystem Expansion</h3>
+          <p>Mobile agent studio, AI × IoT integrations, Bloktopia virtual world launch, 1M+ active agent target, and global ecosystem grants program.</p>
+          <span class="rm-status upcoming">Upcoming</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="cta-band reveal">
+  <h2>Ready to Deploy Your First Agent?</h2>
+  <p>Join thousands of builders shaping the decentralized AI economy on Solana.</p>
+  <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+    <button class="btn-primary">Start Building Free</button>
+    <button class="btn-outline">Join Discord</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="nav-logo" style="margin-bottom:0.8rem;">
+        <div class="nav-cube" style="width:22px;height:22px;border-radius:5px;"></div>
+        Bloktopia<span class="dot">.</span>
+      </div>
+      <p>The decentralized AI agent platform built for the Solana ecosystem and beyond.</p>
+    </div>
+
+    <div class="footer-links">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#">Features</a></li>
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">SDK</a></li>
+        <li><a href="#">Marketplace</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-links">
+      <h4>Token</h4>
+      <ul>
+        <li><a href="#">$BLOK</a></li>
+        <li><a href="#">Tokenomics</a></li>
+        <li><a href="#">Staking</a></li>
+        <li><a href="#">Governance</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-links">
+      <h4>Community</h4>
+      <div class="socials" style="margin-top:0.8rem;">
+        <!-- X / Twitter -->
+        <a class="social-btn" href="#" title="X (Twitter)" aria-label="X Twitter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.91-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/></svg>
+        </a>
+        <!-- Telegram -->
+        <a class="social-btn" href="#" title="Telegram" aria-label="Telegram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.941z"/></svg>
+        </a>
+        <!-- Discord -->
+        <a class="social-btn" href="#" title="Discord" aria-label="Discord">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.492c-1.53-.69-3.17-1.2-4.885-1.49a.075.075 0 0 0-.079.036c-.21.369-.444.85-.608 1.23a18.566 18.566 0 0 0-5.487 0 12.36 12.36 0 0 0-.617-1.23A.077.077 0 0 0 8.562 3c-1.714.29-3.354.8-4.885 1.491a.07.07 0 0 0-.032.027C.533 9.093-.32 13.555.099 17.961a.08.08 0 0 0 .031.055 20.03 20.03 0 0 0 5.993 2.98.078.078 0 0 0 .084-.026 13.83 13.83 0 0 0 1.226-1.963.074.074 0 0 0-.041-.104 13.175 13.175 0 0 1-1.872-.878.075.075 0 0 1-.008-.125c.126-.093.252-.19.372-.287a.075.075 0 0 1 .078-.01c3.927 1.764 8.18 1.764 12.061 0a.075.075 0 0 1 .079.009c.12.098.245.195.372.288a.075.075 0 0 1-.006.125c-.598.344-1.22.635-1.873.877a.075.075 0 0 0-.041.105c.36.687.772 1.341 1.225 1.962a.077.077 0 0 0 .084.028 19.963 19.963 0 0 0 6.002-2.981.076.076 0 0 0 .032-.054c.5-5.094-.838-9.52-3.549-13.442a.06.06 0 0 0-.031-.028z"/></svg>
+        </a>
+        <!-- GitHub -->
+        <a class="social-btn" href="#" title="GitHub" aria-label="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        </a>
+        <!-- Medium -->
+        <a class="social-btn" href="#" title="Medium" aria-label="Medium">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
+        </a>
+        <!-- YouTube -->
+        <a class="social-btn" href="#" title="YouTube" aria-label="YouTube">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2025 Bloktopia. All rights reserved.</span>
+    <span>Built on <span style="color:#9945FF; font-weight:600;">Solana</span> ◎</span>
+    <span>Privacy · Terms · Disclaimer</span>
+  </div>
+</footer>
+
+<script>
+  /* ── GRID CANVAS ── */
+  const canvas = document.getElementById('grid-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function drawGrid() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const spacing = 60;
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    ctx.strokeStyle = 'rgba(168,85,247,0.18)';
+    ctx.lineWidth = 0.5;
+
+    // horizontal
+    for (let y = cy % spacing; y < canvas.height; y += spacing) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+    // vertical
+    for (let x = cx % spacing; x < canvas.width; x += spacing) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+
+    // diagonal rays from center
+    const rays = [
+      [Math.PI/4],[3*Math.PI/4],[5*Math.PI/4],[7*Math.PI/4],
+      [Math.atan2(1,2)],[Math.PI-Math.atan2(1,2)],
+    ];
+    const maxLen = Math.hypot(canvas.width, canvas.height);
+
+    rays.forEach(([angle]) => {
+      const grad = ctx.createLinearGradient(
+        cx, cy,
+        cx + Math.cos(angle)*maxLen,
+        cy + Math.sin(angle)*maxLen
+      );
+      grad.addColorStop(0, 'rgba(228,64,251,0.3)');
+      grad.addColorStop(1, 'rgba(228,64,251,0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(angle)*maxLen, cy + Math.sin(angle)*maxLen);
+      ctx.stroke();
+    });
+  }
+
+  drawGrid();
+  window.addEventListener('resize', drawGrid);
+
+  /* ── SCROLL REVEAL ── */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
